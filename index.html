@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Экзамен — случайный билет</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            max-width: 550px;
+            width: 100%;
+        }
+        h1 {
+            color: #333;
+            font-size: 24px;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        #question {
+            background: #e8edf9;
+            padding: 30px 20px;
+            border-radius: 12px;
+            font-size: 20px;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            margin: 15px 0;
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn-group button {
+            flex: 1;
+            min-width: 120px;
+            padding: 14px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: bold;
+        }
+        #drawBtn {
+            background: #007aff;
+            color: white;
+        }
+        #drawBtn:hover:not(:disabled) {
+            background: #005bb5;
+            transform: scale(1.02);
+        }
+        #drawBtn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        #resetBtn {
+            background: #ff3b30;
+            color: white;
+        }
+        #resetBtn:hover {
+            background: #cc2d24;
+            transform: scale(1.02);
+        }
+        .info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            font-size: 14px;
+            color: #555;
+            padding: 10px 0;
+            border-top: 1px solid #eee;
+        }
+        .history-section {
+            margin-top: 15px;
+            border-top: 2px solid #eee;
+            padding-top: 15px;
+        }
+        .history-section h3 {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        #historyList {
+            list-style: none;
+            padding: 0;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        #historyList li {
+            padding: 8px 12px;
+            background: #f8f9fc;
+            margin-bottom: 4px;
+            border-radius: 8px;
+            font-size: 14px;
+            border-left: 4px solid #007aff;
+            display: flex;
+            justify-content: space-between;
+        }
+        #historyList li .number {
+            font-weight: bold;
+            color: #007aff;
+            margin-right: 10px;
+        }
+        #historyList li .text {
+            flex: 1;
+        }
+        .empty-history {
+            color: #999;
+            font-style: italic;
+            text-align: center;
+            padding: 10px;
+        }
+        #remaining {
+            font-weight: bold;
+            color: #007aff;
+        }
+        .all-done {
+            background: #34c759 !important;
+            color: white !important;
+            font-size: 18px !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎓 Экзаменационные билеты</h1>
+        <div class="subtitle">Каждый билет выпадает только 1 раз</div>
+
+        <!-- Поле для вопроса -->
+        <div id="question">Нажмите кнопку 👇</div>
+
+        <!-- Кнопки -->
+        <div class="btn-group">
+            <button id="drawBtn" onclick="drawTicket()">🎲 Вытянуть билет</button>
+            <button id="resetBtn" onclick="resetAll()">🔄 Начать заново</button>
+        </div>
+
+        <!-- Информация -->
+        <div class="info">
+            <span>Осталось: <span id="remaining">0</span> билетов</span>
+            <span>Вытянуто: <span id="drawnCount">0</span></span>
+        </div>
+
+        <!-- История -->
+        <div class="history-section">
+            <h3>📋 История вытянутых билетов</h3>
+            <ul id="historyList">
+                <li class="empty-history">Пока ничего не вытянуто</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // ⬇️ ВСТАВЬТЕ СВОИ БИЛЕТЫ ЗДЕСЬ ⬇️
+        // ============================================
+        const allTickets = [
+            { id: 1, text: "Понятие и цели: Что такое технология разработки ПО? На чем она базируется и какова ее основная цель?" },
+            { id: 2, text: "Каскадная модель: Опишите каскадную (водопадную) модель. В чем ее достоинства, недостатки и для каких проектов она приемлема?" },
+            { id: 3, text: "Эволюционные и итеративные модели: В чем суть эволюционной модели разработки? Опишите спиральную модель и модель с пошаговой разработкой (инкрементная)." },
+            { id: 4, text: "Современные методологии: Дайте характеристику методологии RUP (Rational Unified Process). Назовите ее основные фазы и вспомогательные процессы. В чем особенности MSF (Microsoft Solutions Framework)" },
+            { id: 5, text: "Жизненный цикл ПО: Перечислите основные этапы жизненного цикла программного обеспечения. Какой этап, согласно статистике, занимает наибольшее время?" },
+            { id: 6, text: "Анализ требований: В чем заключается этап анализа требований? Что такое функциональные и нефункциональные требования? Приведите примеры." },
+            { id: 7, text: "Проектирование и кодирование: Опишите этапы проектирования и кодирования. Как связаны между собой процесс объектно-ориентированного анализа и проектирования?" },
+            { id: 8, text: "Тестирование и отладка: Дайте определения понятиям «тестирование» и «отладка» ПО. Назовите уровни тестирования. В чем разница между верификацией и валидацией?" },
+            { id: 9, text: "Архитектура ПО: Дайте определение архитектуры программного средства. Перечислите основные классы архитектур" },
+            { id: 10, text: "Модульность и структура: Что такое программный модуль? Назовите его основные характеристики. Каковы принципы структурного программирования и пошаговой детализации?" },
+	    {id: 11,text: "Критерии качества: Перечислите основные критерии качества программного обеспечения (надежность, эффективность, сопровождаемость и др.). Почему ПО должно эффективно использовать ресурсы ПК?"},
+	    {id: 12,text: "Сопровождение ПО: Что такое сопровождение программного средства? Назовите основные виды сопровождения."},
+	    {id: 13,text: "CASE-средства: Что такое CASE-технологии? Какие задачи они решают и для чего используются в разработке ПО?"},
+	    {id: 14,text: "Понятие модели: Дайте определение модели. Какие виды моделей существуют (натурные, информационные, математические, образные)? Приведите примеры."},
+	    {id: 15,text: "Цели моделирования: С какой целью создаются модели? Что такое существенные признаки объекта и как они влияют на построение модели?"},
+	    {id: 16,text: "Этапы моделирования: Опишите последовательность этапов компьютерного моделирования (от постановки задачи до анализа результатов)."},
+	    {id: 17,text: "Классификация моделей: Чем отличаются статические и динамические модели? Что такое модель поведения системы? Приведите примеры."},
+	    {id: 18,text: " Назначение UML: Для чего используется унифицированный язык моделирования UML? Что такое нотация UML и ее основные строительные блоки (сущности, отношения, диаграммы)?"},
+	    {id: 19,text: "Типы диаграмм UML: На какие две большие группы делятся диаграммы UML (структурные и поведенческие)? Приведите примеры диаграмм из каждой группы."},
+	    {id: 20,text: "Диаграммы прецедентов: Что отображает диаграмма вариантов использования (прецедентов)? Какие элементы входят в ее состав?"},
+	    {id: 21,text: "Диаграммы взаимодействия: Назовите диаграммы взаимодействия в UML (диаграмма последовательности и диаграмма коммуникации). В чем их сходство и различие?"},
+	    {id: 22,text: "Диаграммы состояний и деятельности: Для чего предназначены диаграммы состояний и диаграммы деятельности? Какие ключевые элементы (состояния, переходы, узлы действия) на них используются?"},
+	    {id: 23,text: "Структурный подход: В чем суть структурного подхода к моделированию бизнес-процессов? Основные принципы (декомпозиция, иерархия)."},
+	    {id: 24,text: " Объектно-ориентированный подход: Назовите основные принципы объектной модели (абстракция, инкапсуляция, наследование, полиморфизм). Как применяется объектно-ориентированный подход к анализу?"},
+	    {id: 25,text: "Методологии анализа бизнеса: Перечислите инструментальные средства для моделирования и анализа бизнес-процессов."},
+	    {id: 26,text: "Жизненный цикл и моделирование: Как модели жизненного цикла ПО связаны с этапами создания моделей (анализ, проектирование, реализация)?"},
+	];
+
+        // Состояние приложения
+        let remainingTickets = [];
+        let drawnTickets = [];
+
+        // Элементы DOM
+        const questionEl = document.getElementById('question');
+        const drawBtn = document.getElementById('drawBtn');
+        const remainingEl = document.getElementById('remaining');
+        const drawnCountEl = document.getElementById('drawnCount');
+        const historyList = document.getElementById('historyList');
+
+        // Инициализация
+        function init() {
+            // Создаём копию списка билетов и перемешиваем
+            remainingTickets = shuffleArray([...allTickets]);
+            drawnTickets = [];
+            updateUI();
+            drawBtn.disabled = false;
+            questionEl.textContent = 'Нажмите кнопку 👇';
+            questionEl.className = '';
+        }
+
+        // Перемешивание массива (алгоритм Фишера-Йетса)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Вытянуть билет
+        function drawTicket() {
+            // Если билетов не осталось — выходим
+            if (remainingTickets.length === 0) {
+                return;
+            }
+
+            // Берём первый билет из перемешанного списка (он уже случайный)
+            const ticket = remainingTickets.pop();
+            drawnTickets.push(ticket);
+
+            // Показываем вопрос
+            questionEl.textContent = ticket.text;
+            questionEl.className = '';
+
+            // Если это последний билет — показываем это
+            if (remainingTickets.length === 0) {
+                questionEl.className = 'all-done';
+                drawBtn.disabled = true;
+            }
+
+            updateUI();
+        }
+
+        // Сброс всего
+        function resetAll() {
+            init();
+        }
+
+        // Обновить интерфейс
+        function updateUI() {
+            // Обновляем счётчики
+            remainingEl.textContent = remainingTickets.length;
+            drawnCountEl.textContent = drawnTickets.length;
+
+            // Обновляем историю
+            renderHistory();
+
+            // Если билетов не осталось — блокируем кнопку
+            if (remainingTickets.length === 0 && drawnTickets.length > 0) {
+                drawBtn.disabled = true;
+                if (questionEl.textContent !== 'Все билеты вытянуты! 🎉') {
+                    questionEl.textContent = 'Все билеты вытянуты! 🎉';
+                    questionEl.className = 'all-done';
+                }
+            }
+        }
+
+        // Отрисовка истории
+        function renderHistory() {
+            historyList.innerHTML = '';
+
+            if (drawnTickets.length === 0) {
+                historyList.innerHTML = '<li class="empty-history">Пока ничего не вытянуто</li>';
+                return;
+            }
+
+            // Показываем в порядке вытягивания (сначала старые, потом новые)
+            // Но можно и наоборот — разверните .reverse() если нужно
+            const displayList = [...drawnTickets];
+            
+            displayList.forEach((ticket, index) => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <span class="number">#${ticket.id}</span>
+                    <span class="text">${ticket.text}</span>
+                    <span style="color:#999;font-size:12px;">${index + 1}</span>
+                `;
+                historyList.appendChild(li);
+            });
+
+            // Прокручиваем вниз, чтобы видеть последний билет
+            historyList.scrollTop = historyList.scrollHeight;
+        }
+
+        // Запускаем приложение
+        init();
+    </script>
+</body>
+</html>
